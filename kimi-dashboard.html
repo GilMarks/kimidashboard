@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimi Code — Dashboard de Consumo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           DESIGN TOKENS
+        ============================================ */
+        :root {
+            --bg-base: #09090b;
+            --bg-elevated: #121214;
+            --bg-surface: #1a1a1e;
+            --bg-hover: #222228;
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-default: rgba(255,255,255,0.10);
+            --border-active: rgba(124,58,237,0.40);
+
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-tertiary: #71717a;
+            --text-muted: #52525b;
+
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+            --accent-dim: rgba(124,58,237,0.12);
+            --accent-glow: rgba(124,58,237,0.25);
+            --accent-glow-strong: rgba(124,58,237,0.45);
+
+            --success: #22d3ee;
+            --success-dim: rgba(34,211,238,0.12);
+            --warning: #f59e0b;
+            --warning-dim: rgba(245,158,11,0.12);
+            --danger: #f43f5e;
+            --danger-dim: rgba(244,63,94,0.12);
+
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.30);
+            --shadow-md: 0 4px 24px rgba(0,0,0,0.40);
+            --shadow-lg: 0 12px 48px rgba(0,0,0,0.50);
+            --shadow-glow: 0 0 24px var(--accent-glow);
+            --shadow-glow-danger: 0 0 24px rgba(244,63,94,0.25);
+            --shadow-glow-warning: 0 0 24px rgba(245,158,11,0.20);
+
+            --transition-fast: 150ms ease;
+            --transition-base: 250ms ease;
+            --transition-slow: 400ms ease;
+        }
+
+        /* ============================================
+           RESET & BASE
+        ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: var(--accent-glow-strong);
+            color: var(--text-primary);
+        }
+
+        /* ============================================
+           LAYOUT SYSTEM
+        ============================================ */
+        .page {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        @media (min-width: 1280px) {
+            .container { padding: 0 32px; }
+        }
+        @media (min-width: 1536px) {
+            .container { padding: 0 48px; }
+        }
+
+        /* ============================================
+           HEADER
+        ============================================ */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(9,9,11,0.75);
+            backdrop-filter: blur(16px) saturate(1.4);
+            -webkit-backdrop-filter: blur(16px) saturate(1.4);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--accent), #5b21b6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #fff;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, var(--shadow-glow);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            font-weight: 400;
+            margin-top: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-default);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--border-active);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, var(--shadow-glow);
+        }
+
+        .btn-primary:hover {
+            background: #6d28d9;
+            border-color: #6d28d9;
+            color: #fff;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-surface);
+        }
+
+        /* Connection Status Badge */
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 1px solid transparent;
+            user-select: none;
+        }
+        .connection-status:hover {
+            transform: translateY(-1px);
+        }
+        .connection-status .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .connection-status.connected {
+            background: rgba(34,211,238,0.10);
+            color: var(--success);
+            border-color: rgba(34,211,238,0.20);
+        }
+        .connection-status.connected .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 8px rgba(34,211,238,0.40);
+        }
+        .connection-status.syncing {
+            background: rgba(245,158,11,0.10);
+            color: var(--warning);
+            border-color: rgba(245,158,11,0.20);
+        }
+        .connection-status.syncing .status-dot {
+            background: var(--warning);
+            box-shadow: 0 0 8px rgba(245,158,11,0.40);
+            animation: pulse-dot 1.5s infinite;
+        }
+        .connection-status.disconnected {
+            background: rgba(244,63,94,0.10);
+            color: var(--danger);
+            border-color: rgba(244,63,94,0.20);
+        }
+        .connection-status.disconnected .status-dot {
+            background: var(--danger);
+            box-shadow: 0 0 8px rgba(244,63,94,0.30);
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        /* Auth Toggle */
+        .auth-toggle {
+            display: flex;
+            gap: 8px;
+        }
+        .auth-toggle-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-default);
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .auth-toggle-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .auth-toggle-btn.active {
+            background: var(--accent-dim);
+            color: var(--accent-light);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(124,58,237,0.20) inset;
+        }
+
+        /* Mobile header compact */
+        @media (max-width: 640px) {
+            .header-inner { height: 60px; }
+            .brand-text h1 { font-size: 1rem; }
+            .brand-text span { display: none; }
+            .btn { padding: 8px 12px; font-size: 0.75rem; }
+        }
+
+        /* ============================================
+           MAIN CONTENT
+        ============================================ */
+        .main {
+            flex: 1;
+            padding: 28px 0 48px;
+        }
+
+        @media (min-width: 1024px) {
+            .main { padding: 36px 0 64px; }
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(0.875rem, 1.2vw, 1rem);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* ============================================
+           BENTO GRID
+        ============================================ */
+        .bento {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        @media (min-width: 640px) {
+            .bento { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        }
+
+        @media (min-width: 1024px) {
+            .bento {
+                grid-template-columns: repeat(4, 1fr);
+                grid-template-rows: auto auto;
+                gap: 20px;
+            }
+            .bento .card-featured {
+                grid-column: span 2;
+                grid-row: span 2;
+            }
+            .bento .card-wide {
+                grid-column: span 2;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .bento { gap: 24px; }
+        }
+
+        /* ============================================
+           CARDS
+        ============================================ */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(124,58,237,0.07), transparent 40%);
+            opacity: 0;
+            transition: opacity var(--transition-base);
+            pointer-events: none;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            border-color: var(--border-active);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .card-title {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.02em;
+        }
+
+        .card-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-value {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 3vw, 2.75rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            background: linear-gradient(180deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-value-sm {
+            font-size: clamp(1.5rem, 2vw, 2rem);
+        }
+
+        .card-subtitle {
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+            font-weight: 400;
+            margin-bottom: 4px;
+        }
+
+        .card-footer {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Card featured (plano + timers) */
+        .card-featured {
+            justify-content: space-between;
+        }
+
+        .card-featured .plan-info {
+            margin-bottom: 24px;
+        }
+
+        .plan-name {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 4px;
+        }
+
+        .plan-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .timers {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+            .timers { grid-template-columns: 1fr 1fr; gap: 16px; }
+        }
+
+        .timer-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .timer-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+        }
+
+        .timer-digits {
+            font-family: var(--font-display);
+            font-size: clamp(1.25rem, 2vw, 1.75rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-digits .sep {
+            color: var(--text-muted);
+            margin: 0 2px;
+        }
+
+        .timer-hint {
+            font-size: 0.6875rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Progress bars */
+        .progress-wrap {
+            margin-top: auto;
+            padding-top: 18px;
+        }
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.8125rem;
+        }
+
+        .progress-label {
+            color: var(--text-tertiary);
+        }
+
+        .progress-value {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+        }
+
+        .progress-track {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .fill-success { background: linear-gradient(90deg, #0891b2, var(--success)); }
+        .fill-warning { background: linear-gradient(90deg, #d97706, var(--warning)); }
+        .fill-danger { background: linear-gradient(90deg, #e11d48, var(--danger)); }
+
+        /* Dynamic states */
+        .card-critical {
+            border-color: rgba(244,63,94,0.30);
+            animation: pulse-border 2s infinite;
+        }
+
+        .card-warning {
+            border-color: rgba(245,158,11,0.25);
+            box-shadow: var(--shadow-glow-warning);
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(244,63,94,0.30); }
+            50% { border-color: rgba(244,63,94,0.60); }
+        }
+
+        /* ============================================
+           CHART SECTION
+        ============================================ */
+        .chart-section {
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .chart-title {
+            font-family: var(--font-display);
+            font-size: 1.0625rem;
+            font-weight: 600;
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 220px;
+        }
+
+        .chart-bar {
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .chart-bar:hover {
+            filter: brightness(1.3);
+        }
+
+        .chart-tooltip {
+            font-family: var(--font-body);
+            font-size: 11px;
+            fill: var(--text-primary);
+        }
+
+        /* ============================================
+           TIMELINE
+        ============================================ */
+        .timeline {
+            margin-bottom: 32px;
+        }
+
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            transition: background var(--transition-fast);
+        }
+
+        .timeline-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .timeline-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .timeline-dot.success { background: var(--success); box-shadow: 0 0 8px rgba(34,211,238,0.30); }
+        .timeline-dot.warning { background: var(--warning); box-shadow: 0 0 8px rgba(245,158,11,0.25); }
+
+        .timeline-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .timeline-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .timeline-meta {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+        }
+
+        .timeline-value {
+            font-family: var(--font-display);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        /* ============================================
+           ACCOUNT GRID
+        ============================================ */
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .account-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .account-grid { grid-template-columns: repeat(6, 1fr); }
+        }
+
+        .account-cell {
+            padding: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            transition: background var(--transition-fast);
+        }
+
+        .account-cell:hover {
+            background: var(--bg-hover);
+        }
+
+        .account-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+        }
+
+        .account-value {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        /* ============================================
+           DRAWER
+        ============================================ */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.60);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-base), visibility var(--transition-base);
+        }
+
+        .drawer-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background: var(--bg-elevated);
+            border-left: 1px solid var(--border-subtle);
+            z-index: 210;
+            transform: translateX(100%);
+            transition: transform var(--transition-slow) cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .drawer-title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .drawer-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .drawer-body::-webkit-scrollbar-thumb {
+            background: var(--border-default);
+            border-radius: 3px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .field-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-default);
+            background: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 0.8125rem;
+            line-height: 1.5;
+        }
+
+        .drawer-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .drawer-footer .btn {
+            flex: 1;
+        }
+
+        /* ============================================
+           TOAST
+        ============================================ */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.875rem;
+            font-weight: 500;
+            z-index: 300;
+            transform: translateY(160%);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 420px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-success { border-left: 3px solid var(--success); }
+        .toast-error { border-left: 3px solid var(--danger); }
+        .toast-info { border-left: 3px solid var(--accent); }
+
+        /* ============================================
+           ANIMATIONS
+        ============================================ */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease backwards;
+        }
+
+        .delay-1 { animation-delay: 0.08s; }
+        .delay-2 { animation-delay: 0.16s; }
+        .delay-3 { animation-delay: 0.24s; }
+        .delay-4 { animation-delay: 0.32s; }
+        .delay-5 { animation-delay: 0.40s; }
+        .delay-6 { animation-delay: 0.48s; }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="container header-inner">
+                <div class="brand">
+                    <div class="brand-mark">K</div>
+                    <div class="brand-text">
+                        <h1>Kimi Code</h1>
+                        <span>Dashboard de Consumo e Limites</span>
+                    </div>
+                    <div class="connection-status disconnected" id="connStatus" onclick="openDrawer()" title="Clique para configurar">
+                        <span class="status-dot"></span>
+                        <span id="connStatusText">Desconectado</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-ghost btn-icon" id="btnTheme" title="Alternar tema" onclick="toggleTheme()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                    </button>
+                    <button class="btn" onclick="fetchUsage()" title="Sincronizar com API Kimi">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                        Atualizar
+                    </button>
+                    <button class="btn btn-primary" onclick="openDrawer()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        Configurar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main class="main">
+            <div class="container">
+                <!-- BENTO GRID -->
+                <div class="bento">
+                    <!-- FEATURED: Plano + Contadores -->
+                    <div class="card card-featured animate-in delay-1" id="featuredCard">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <div class="card-icon" style="background: var(--accent-dim, rgba(124,58,237,0.12));">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                                </div>
+                                <span class="card-title">Plano & Renovação</span>
+                            </div>
+                            <span class="card-badge" id="planBadge" style="background: var(--accent-dim, rgba(124,58,237,0.12)); color: var(--accent-light);">Kimi Code</span>
+                        </div>
+                        <div class="plan-info">
+                            <div class="plan-name" id="planName">Pro</div>
+                            <div class="plan-meta" id="planMeta">Ciclo de 7 dias · Próximo reset em breve</div>
+                        <div class="plan-meta" id="lastSyncMeta" style="margin-top: 4px; font-size: 0.75rem; color: var(--text-muted);">—</div>
+                        </div>
+                        <div class="timers">
+                            <div class="timer-box">
+                                <div class="timer-label">Reset Semanal</div>
+                                <div class="timer-digits" id="timerWeekly">--<span class="sep">:</span>--<span class="sep">:</span>--<span class="sep">:</span>--</div>
+                                <div class="timer-hint">dias : horas : min : seg</div>
+                            </div>
+                            <div class="timer-box">
+                                <div class="timer-label">Reset Janela 5h</div>
+                                <div class="timer-digits" id="timerWindow">--<span class="sep">:</span>--<span class="sep">:</span>--<span class="sep">:</span>--</div>
+                                <div class="timer-hint">horas : min : seg</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QUOTA SEMANAL -->
+                    <div class="card animate-in delay-2" id="quotaCard">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <div class="card-icon" style="background: var(--success-dim);">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                </div>
+                                <span class="card-title">Quota Semanal</span>
+                            </div>
+                            <span class="card-badge" id="quotaBadge" style="background: var(--success-dim); color: var(--success);">Ativa</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-value" id="quotaValue">847</div>
+                            <div class="card-subtitle" id="quotaSubtitle">chamadas restantes de 1.200</div>
+                        </div>
+                        <div class="progress-wrap">
+                            <div class="progress-top">
+                                <span class="progress-label">Consumo</span>
+                                <span class="progress-value" id="quotaPercent">29%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-success" id="quotaBar" style="width: 29%"></div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="trend" id="quotaTrend">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+                                Estável
+                            </span>
+                            <span id="quotaUpdated">atualizado há pouco</span>
+                        </div>
+                    </div>
+
+                    <!-- JANELA 5H -->
+                    <div class="card animate-in delay-3" id="windowCard">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <div class="card-icon" style="background: rgba(59,130,246,0.12);">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <span class="card-title">Janela 5h</span>
+                            </div>
+                            <span class="card-badge" id="windowBadge" style="background: rgba(59,130,246,0.12); color: #93c5fd;">Normal</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-value" id="windowValue">124</div>
+                            <div class="card-subtitle" id="windowSubtitle">requisições nas últimas 5h</div>
+                        </div>
+                        <div class="progress-wrap">
+                            <div class="progress-top">
+                                <span class="progress-label">Consumo da janela</span>
+                                <span class="progress-value" id="windowPercent">41%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-success" id="windowBar" style="width: 41%"></div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="trend" id="windowTrend">Rolling window</span>
+                            <span id="windowUpdated">atualizado há pouco</span>
+                        </div>
+                    </div>
+
+                    <!-- TOKENS -->
+                    <div class="card animate-in delay-4" id="tokenCard">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <div class="card-icon" style="background: rgba(168,85,247,0.12);">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                </div>
+                                <span class="card-title">Tokens (Estimado)</span>
+                            </div>
+                            <span class="card-badge" style="background: rgba(168,85,247,0.12); color: #c084fc;">Ciclo</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-value" id="tokenValue">4.2M</div>
+                            <div class="card-subtitle" id="tokenSubtitle">de ~15M disponíveis</div>
+                        </div>
+                        <div class="progress-wrap">
+                            <div class="progress-top">
+                                <span class="progress-label">Uso de tokens</span>
+                                <span class="progress-value" id="tokenPercent">28%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-success" id="tokenBar" style="width: 28%"></div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="trend" id="tokenTrend">Input + Output</span>
+                            <span id="tokenUpdated">atualizado há pouco</span>
+                        </div>
+                    </div>
+
+                    <!-- PREVISÃO -->
+                    <div class="card card-wide animate-in delay-5" id="predictionCard">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <div class="card-icon" style="background: var(--warning-dim);">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                                </div>
+                                <span class="card-title">Previsão de Consumo</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-value card-value-sm" id="predictionValue">~6 dias</div>
+                            <div class="card-subtitle" id="predictionSubtitle">de quota restante no ritmo atual</div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="trend" id="predictionTrend">Baseado no uso médio</span>
+                            <span>Atualiza ao carregar dados</span>
+                        </div>
+                    </div>
+
+                    <!-- GRÁFICO -->
+                    <div class="card card-wide animate-in delay-6" id="chartCard">
+                        <div class="chart-header">
+                            <div class="chart-title">Histórico de Consumo (7 dias)</div>
+                            <div class="chart-legend">
+                                <span><span class="legend-dot" style="background: var(--accent);"></span>Requisições</span>
+                                <span><span class="legend-dot" style="background: var(--success);"></span>Tokens (M)</span>
+                            </div>
+                        </div>
+                        <svg class="chart-svg" id="usageChart" viewBox="0 0 800 220" preserveAspectRatio="none">
+                            <!-- Gerado via JS -->
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- TIMELINE -->
+                <div class="timeline">
+                    <div class="section-title">Atividade Recente</div>
+                    <div class="timeline-list" id="timelineList">
+                        <!-- Gerado via JS -->
+                    </div>
+                </div>
+
+                <!-- ACCOUNT DETAILS -->
+                <div class="section-title">Detalhes da Conta</div>
+                <div class="account-grid" id="accountGrid">
+                    <div class="account-cell">
+                        <div class="account-label">User ID</div>
+                        <div class="account-value" id="userId">—</div>
+                    </div>
+                    <div class="account-cell">
+                        <div class="account-label">Modelo</div>
+                        <div class="account-value">Kimi-k2.6</div>
+                    </div>
+                    <div class="account-cell">
+                        <div class="account-label">Contexto Máx</div>
+                        <div class="account-value">262.144 tk</div>
+                    </div>
+                    <div class="account-cell">
+                        <div class="account-label">Renovação</div>
+                        <div class="account-value" id="renewalValue">7 dias</div>
+                    </div>
+                    <div class="account-cell">
+                        <div class="account-label">Concorrência</div>
+                        <div class="account-value">30 req</div>
+                    </div>
+                    <div class="account-cell">
+                        <div class="account-label">Dispositivos</div>
+                        <div class="account-value" id="devicesValue">1</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- DRAWER -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <div class="drawer-title">Configurar Dashboard</div>
+            <button class="btn btn-ghost btn-icon" onclick="closeDrawer()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="drawer-body">
+            <div class="field">
+                <label class="field-label">Dados de Consumo</label>
+                <textarea id="usageInput" placeholder='Cole o resultado do comando /usage do Kimi CLI, ou um JSON:
+
+{
+  "plan": "Pro",
+  "quota_remaining": 847,
+  "quota_total": 1200,
+  "window_used": 124,
+  "window_limit": 300,
+  "tokens_used": 4200000,
+  "tokens_limit": 15000000,
+  "renewal_days": 3,
+  "devices": 1,
+  "cycle_start": "2026-04-21T00:00:00Z"
+}'></textarea>
+                <div class="field-hint">O campo "cycle_start" ajuda os contadores regressivos a serem precisos. Formato ISO 8601.</div>
+            </div>
+
+            <div class="field">
+                <label class="field-label">Data de Início do Ciclo (opcional)</label>
+                <input type="datetime-local" id="cycleStartInput">
+                <div class="field-hint">Quando seu plano começou? Usado para calcular o reset semanal.</div>
+            </div>
+
+            <!-- Auth Method Toggle -->
+            <div class="field">
+                <label class="field-label">Método de Autenticação</label>
+                <div class="auth-toggle">
+                    <button class="auth-toggle-btn active" id="btnApiKey" onclick="setAuthMethod('apikey')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                        API Key
+                    </button>
+                    <button class="auth-toggle-btn" id="btnJwt" onclick="setAuthMethod('jwt')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        JWT Cookie
+                    </button>
+                </div>
+                <div class="field-hint">A API Key funciona para chat/completions. O endpoint de usage pode exigir o JWT do cookie.</div>
+            </div>
+
+            <!-- API Key Field -->
+            <div class="field auth-section" id="sectionApiKey">
+                <label class="field-label">API Key Kimi Code</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="password" id="tokenInput" placeholder="sk-kimi-xxxxxxxx" style="flex: 1;">
+                    <button class="btn" type="button" onclick="testConnectionFromDrawer('apikey')" style="flex-shrink: 0;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        Testar
+                    </button>
+                </div>
+                <div class="field-hint">
+                    <strong>Como obter:</strong> Acesse <a href="https://www.kimi.com/code/console" target="_blank" style="color: var(--accent-light);">kimi.com/code/console</a> → API Keys → Crie uma nova chave.<br>
+                    Formato: <code>sk-kimi-...</code>
+                </div>
+            </div>
+
+            <!-- JWT Cookie Field -->
+            <div class="field auth-section" id="sectionJwt" style="display: none;">
+                <label class="field-label">Token JWT do Cookie <code>kimi-auth</code></label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="password" id="jwtInput" placeholder="eyJhbGciOiJFUzI1Ni..." style="flex: 1;">
+                    <button class="btn" type="button" onclick="testConnectionFromDrawer('jwt')" style="flex-shrink: 0;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        Testar
+                    </button>
+                </div>
+                <div class="field-hint">
+                    <strong>Como obter:</strong>
+                    <ol style="margin: 6px 0 0 16px; padding: 0;">
+                        <li>Abra <a href="https://www.kimi.com/code/console" target="_blank" style="color: var(--accent-light);">kimi.com/code/console</a> e faça login</li>
+                        <li>Pressione <kbd>F12</kbd> → Application → Cookies → <code>www.kimi.com</code></li>
+                        <li>Copie o valor do cookie <code>kimi-auth</code> (JWT)</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="field" style="background: var(--bg-base); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <label class="field-label" style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    Endpoints Consultados
+                </label>
+                <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace; line-height: 1.6; margin-top: 8px;">
+                    <div>• Usage (API Key): <span style="color: var(--accent-light);">GET api.kimi.com/coding/v1/usages</span></div>
+                    <div>• Usage (JWT): <span style="color: var(--accent-light);">POST www.kimi.com/apiv2/.../GetUsages</span></div>
+                    <div>• Balance: <span style="color: var(--accent-light);">GET api.moonshot.cn/v1/users/me/balance</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="drawer-footer">
+            <button class="btn" onclick="resetData()">Restaurar</button>
+            <button class="btn btn-primary" onclick="applyUsageData()">Salvar & Aplicar</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+    /* ============================================
+       CONFIG & DEFAULTS
+    ============================================ */
+    const defaultData = {
+        plan: "Pro",
+        quota_remaining: 847,
+        quota_total: 1200,
+        window_used: 124,
+        window_limit: 300,
+        tokens_used: 4200000,
+        tokens_limit: 15000000,
+        renewal_days: 3,
+        devices: 1,
+        user_id: "d7mmsv6n3mk3r6s3jv2g",
+        cycle_start: null,
+        window_start: null,
+        history: [
+            { day: 'Seg', reqs: 180, tokens: 1.2 },
+            { day: 'Ter', reqs: 240, tokens: 1.8 },
+            { day: 'Qua', reqs: 310, tokens: 2.4 },
+            { day: 'Qui', reqs: 150, tokens: 0.9 },
+            { day: 'Sex', reqs: 420, tokens: 3.1 },
+            { day: 'Sáb', reqs: 90, tokens: 0.4 },
+            { day: 'Dom', reqs: 200, tokens: 1.4 }
+        ],
+        events: [
+            { title: 'Quota semanal renovada', time: '2026-04-21T00:00:00Z', type: 'success', value: '+1.200 chamadas' },
+            { title: 'Pico de requisições', time: '2026-04-27T14:32:00Z', type: 'warning', value: '45 req/5h' },
+            { title: 'Sessão iniciada', time: '2026-04-28T10:15:00Z', type: 'info', value: 'Desktop · Chrome' },
+            { title: 'Rate limit próximo', time: '2026-04-28T16:45:00Z', type: 'warning', value: '82% janela 5h' }
+        ]
+    };
+
+    /* ============================================
+       STORAGE
+    ============================================ */
+    function loadData() {
+        const raw = localStorage.getItem('kimi_usage_data');
+        if (!raw) return JSON.parse(JSON.stringify(defaultData));
+        try {
+            return { ...defaultData, ...JSON.parse(raw) };
+        } catch {
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+    }
+
+    function saveData(data) {
+        localStorage.setItem('kimi_usage_data', JSON.stringify(data));
+    }
+
+    /* ============================================
+       COUNTDOWN TIMERS
+    ============================================ */
+    function getNextWeeklyReset(cycleStartStr) {
+        const now = new Date();
+        let cycleStart = cycleStartStr ? new Date(cycleStartStr) : new Date(now);
+        if (!cycleStartStr) {
+            // Se não tem data, assume 7 dias atrás menos renewal_days
+            cycleStart = new Date(now.getTime() - (defaultData.renewal_days * 24 * 60 * 60 * 1000));
+        }
+        const msWeek = 7 * 24 * 60 * 60 * 1000;
+        const elapsed = now - cycleStart;
+        const periods = Math.floor(elapsed / msWeek);
+        const nextReset = new Date(cycleStart.getTime() + (periods + 1) * msWeek);
+        return nextReset;
+    }
+
+    function getNextWindowReset(windowStartStr) {
+        const now = new Date();
+        let start = windowStartStr ? new Date(windowStartStr) : new Date(now.getTime() - 2 * 60 * 60 * 1000);
+        const msWindow = 5 * 60 * 60 * 1000;
+        const elapsed = now - start;
+        const periods = Math.floor(elapsed / msWindow);
+        return new Date(start.getTime() + (periods + 1) * msWindow);
+    }
+
+    function formatCountdown(targetDate, showDays = true) {
+        const diff = targetDate - new Date();
+        if (diff <= 0) return showDays ? '00:00:00:00' : '00:00:00';
+        const days = Math.floor(diff / (24 * 60 * 60 * 1000));
+        const hrs = Math.floor((diff % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+        const mins = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
+        const secs = Math.floor((diff % (60 * 1000)) / 1000);
+        const pad = n => String(n).padStart(2, '0');
+        if (showDays) return `${pad(days)}<span class="sep">:</span>${pad(hrs)}<span class="sep">:</span>${pad(mins)}<span class="sep">:</span>${pad(secs)}`;
+        return `${pad(hrs)}<span class="sep">:</span>${pad(mins)}<span class="sep">:</span>${pad(secs)}`;
+    }
+
+    let timerInterval = null;
+
+    function startTimers(data) {
+        const weeklyReset = getNextWeeklyReset(data.cycle_start);
+        const windowReset = getNextWindowReset(data.window_start);
+
+        function update() {
+            document.getElementById('timerWeekly').innerHTML = formatCountdown(getNextWeeklyReset(data.cycle_start), true);
+            document.getElementById('timerWindow').innerHTML = formatCountdown(getNextWindowReset(data.window_start), false);
+        }
+
+        update();
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(update, 1000);
+    }
+
+    /* ============================================
+       CHART (SVG)
+    ============================================ */
+    function renderChart(data) {
+        const svg = document.getElementById('usageChart');
+        const history = data.history || defaultData.history;
+        if (!history.length) return;
+
+        const width = 800;
+        const height = 220;
+        const pad = { top: 20, right: 20, bottom: 40, left: 40 };
+        const chartW = width - pad.left - pad.right;
+        const chartH = height - pad.top - pad.bottom;
+
+        const maxReqs = Math.max(...history.map(d => d.reqs), 1);
+        const maxTokens = Math.max(...history.map(d => d.tokens), 1);
+
+        const barW = chartW / history.length * 0.35;
+        const gap = chartW / history.length;
+
+        let svgHTML = '';
+
+        // Grid lines
+        for (let i = 0; i <= 4; i++) {
+            const y = pad.top + (chartH / 4) * i;
+            svgHTML += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4"/>`;
+        }
+
+        // Bars
+        history.forEach((d, i) => {
+            const x = pad.left + i * gap + gap * 0.15;
+            const h1 = (d.reqs / maxReqs) * chartH;
+            const h2 = (d.tokens / maxTokens) * chartH * 0.6;
+
+            // Reqs bar
+            svgHTML += `<rect class="chart-bar" x="${x}" y="${pad.top + chartH - h1}" width="${barW}" height="${h1}" rx="4" fill="var(--accent)" opacity="0.85"/>`;
+            // Tokens bar
+            svgHTML += `<rect class="chart-bar" x="${x + barW + 6}" y="${pad.top + chartH - h2}" width="${barW}" height="${h2}" rx="4" fill="var(--success)" opacity="0.70"/>`;
+
+            // Label
+            svgHTML += `<text x="${x + barW + 3}" y="${height - 12}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-family="var(--font-body)">${d.day}</text>`;
+        });
+
+        // Y axis labels (left - reqs)
+        svgHTML += `<text x="${pad.left - 8}" y="${pad.top + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10">${maxReqs}</text>`;
+        svgHTML += `<text x="${pad.left - 8}" y="${pad.top + chartH + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10">0</text>`;
+
+        svg.innerHTML = svgHTML;
+    }
+
+    /* ============================================
+       TIMELINE
+    ============================================ */
+    function renderTimeline(data) {
+        const list = document.getElementById('timelineList');
+        const events = data.events || defaultData.events;
+
+        const typeClass = { success: 'success', warning: 'warning', info: '' };
+        const typeColor = { success: 'var(--success)', warning: 'var(--warning)', info: 'var(--accent)' };
+
+        list.innerHTML = events.slice(0, 6).map(ev => {
+            const date = new Date(ev.time);
+            const timeStr = date.toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            return `
+                <div class="timeline-item">
+                    <div class="timeline-dot ${typeClass[ev.type] || ''}"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">${ev.title}</div>
+                        <div class="timeline-meta">${timeStr}</div>
+                    </div>
+                    <div class="timeline-value" style="color: ${typeColor[ev.type] || 'var(--text-secondary)'};">${ev.value}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    /* ============================================
+       UI UPDATES
+    ============================================ */
+    function updateUI(data) {
+        // Plan
+        document.getElementById('planName').textContent = data.plan || 'Pro';
+        document.getElementById('planMeta').textContent = `Ciclo de 7 dias · Próximo reset calculado automaticamente`;
+
+        // Quota
+        const quotaPct = Math.round(((data.quota_total - data.quota_remaining) / data.quota_total) * 100);
+        document.getElementById('quotaValue').textContent = data.quota_remaining ?? 0;
+        document.getElementById('quotaSubtitle').textContent = `chamadas restantes de ${data.quota_total ?? 1200}`;
+        document.getElementById('quotaPercent').textContent = `${quotaPct}%`;
+        document.getElementById('quotaBar').style.width = `${quotaPct}%`;
+        document.getElementById('quotaBar').className = `progress-fill ${quotaPct > 80 ? 'fill-danger' : quotaPct > 50 ? 'fill-warning' : 'fill-success'}`;
+        document.getElementById('quotaUpdated').textContent = `atualizado ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
+
+        const quotaBadge = document.getElementById('quotaBadge');
+        const quotaCard = document.getElementById('quotaCard');
+        if (data.quota_remaining === 0) {
+            quotaBadge.textContent = 'Esgotada';
+            quotaBadge.style.cssText = 'background: var(--danger-dim); color: var(--danger);';
+            quotaCard.classList.add('card-critical');
+        } else {
+            quotaBadge.textContent = 'Ativa';
+            quotaBadge.style.cssText = 'background: var(--success-dim); color: var(--success);';
+            quotaCard.classList.remove('card-critical');
+        }
+
+        // Window
+        const windowPct = Math.round((data.window_used / data.window_limit) * 100);
+        document.getElementById('windowValue').textContent = data.window_used ?? 0;
+        document.getElementById('windowPercent').textContent = `${windowPct}%`;
+        document.getElementById('windowBar').style.width = `${windowPct}%`;
+        document.getElementById('windowBar').className = `progress-fill ${windowPct > 80 ? 'fill-danger' : windowPct > 50 ? 'fill-warning' : 'fill-success'}`;
+        document.getElementById('windowUpdated').textContent = `atualizado ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
+
+        const windowBadge = document.getElementById('windowBadge');
+        const windowCard = document.getElementById('windowCard');
+        if (windowPct > 90) {
+            windowBadge.textContent = 'Crítico';
+            windowBadge.style.cssText = 'background: var(--danger-dim); color: var(--danger);';
+            windowCard.classList.add('card-critical');
+        } else if (windowPct > 60) {
+            windowBadge.textContent = 'Alto';
+            windowBadge.style.cssText = 'background: var(--warning-dim); color: var(--warning);';
+            windowCard.classList.add('card-warning');
+        } else {
+            windowBadge.textContent = 'Normal';
+            windowBadge.style.cssText = 'background: rgba(59,130,246,0.12); color: #93c5fd;';
+            windowCard.classList.remove('card-critical', 'card-warning');
+        }
+
+        // Tokens
+        const tokenM = (data.tokens_used / 1000000).toFixed(1);
+        const tokenTotalM = (data.tokens_limit / 1000000).toFixed(0);
+        const tokenPct = Math.round((data.tokens_used / data.tokens_limit) * 100);
+        document.getElementById('tokenValue').textContent = `${tokenM}M`;
+        document.getElementById('tokenSubtitle').textContent = `de ~${tokenTotalM}M disponíveis`;
+        document.getElementById('tokenPercent').textContent = `${tokenPct}%`;
+        document.getElementById('tokenBar').style.width = `${tokenPct}%`;
+        document.getElementById('tokenBar').className = `progress-fill ${tokenPct > 80 ? 'fill-danger' : tokenPct > 50 ? 'fill-warning' : 'fill-success'}`;
+        document.getElementById('tokenUpdated').textContent = `atualizado ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
+
+        // Prediction
+        const dailyUse = (data.quota_total - data.quota_remaining) / Math.max(1, 7 - (data.renewal_days || 1));
+        const daysLeft = dailyUse > 0 ? Math.floor(data.quota_remaining / dailyUse) : data.renewal_days;
+        document.getElementById('predictionValue').textContent = `~${daysLeft} dias`;
+        document.getElementById('predictionSubtitle').textContent = dailyUse > 0
+            ? `ritmo de ~${Math.round(dailyUse)} req/dia · quota acaba em ${daysLeft} dias`
+            : `adicione dados para calcular a previsão`;
+
+        // Account
+        document.getElementById('userId').textContent = data.user_id || '—';
+        document.getElementById('devicesValue').textContent = data.devices ?? 1;
+        document.getElementById('renewalValue').textContent = data.renewal_days != null ? `${data.renewal_days} dias` : '7 dias';
+
+        // Timers
+        startTimers(data);
+
+        // Chart
+        renderChart(data);
+
+        // Timeline
+        renderTimeline(data);
+
+        // Mouse glow effect
+        setupCardGlow();
+
+        // Last sync meta
+        updateLastSyncMeta();
+    }
+
+    /* ============================================
+       CARD GLOW EFFECT
+    ============================================ */
+    function setupCardGlow() {
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+    }
+
+    /* ============================================
+       DRAWER
+    ============================================ */
+    function openDrawer() {
+        document.getElementById('drawerOverlay').classList.add('open');
+        document.getElementById('drawer').classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        // Pre-fill inputs
+        const data = loadData();
+        if (data.cycle_start) {
+            const d = new Date(data.cycle_start);
+            d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+            document.getElementById('cycleStartInput').value = d.toISOString().slice(0, 16);
+        }
+        const token = localStorage.getItem('kimi_access_token');
+        if (token) document.getElementById('tokenInput').value = token;
+        const jwt = localStorage.getItem('kimi_jwt_token');
+        if (jwt) document.getElementById('jwtInput').value = jwt;
+
+        const method = localStorage.getItem('kimi_auth_method') || 'apikey';
+        setAuthMethod(method);
+    }
+
+    function closeDrawer() {
+        document.getElementById('drawerOverlay').classList.remove('open');
+        document.getElementById('drawer').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    /* ============================================
+       TOAST
+    ============================================ */
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.innerHTML = message;
+        toast.className = `toast toast-${type} show`;
+        setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    /* ============================================
+       DATA ACTIONS
+    ============================================ */
+    async function applyUsageData() {
+        try {
+            const input = document.getElementById('usageInput').value.trim();
+            const cycleInput = document.getElementById('cycleStartInput').value;
+            const tokenInput = document.getElementById('tokenInput').value.trim();
+            const jwtInput = document.getElementById('jwtInput').value.trim();
+            const method = localStorage.getItem('kimi_auth_method') || 'apikey';
+
+            let parsed = {};
+
+            if (input) {
+                try {
+                    parsed = JSON.parse(input);
+                } catch (e) {
+                    const match = input.match(/(\d+)\s*\/\s*(\d+)/);
+                    if (match) {
+                        parsed = {
+                            quota_remaining: parseInt(match[2]) - parseInt(match[1]),
+                            quota_total: parseInt(match[2])
+                        };
+                    } else {
+                        throw new Error('JSON inválido e não foi possível extrair dados do texto');
+                    }
+                }
+            }
+
+            if (cycleInput) {
+                parsed.cycle_start = new Date(cycleInput).toISOString();
+            }
+
+            if (method === 'apikey' && tokenInput) {
+                showToast('Testando API Key antes de salvar...', 'info');
+                const test = await testConnectionApiKey(tokenInput);
+                if (!test.ok) {
+                    showToast('API Key inválida: ' + test.error, 'error');
+                    if (test.error.includes('403') || test.error.includes('CORS')) {
+                        showToast('💡 Dica: mude para "JWT Cookie" e teste novamente', 'info');
+                    }
+                    return;
+                }
+                localStorage.setItem('kimi_access_token', tokenInput);
+            }
+
+            if (method === 'jwt' && jwtInput) {
+                showToast('Testando JWT antes de salvar...', 'info');
+                const test = await testConnectionJwt(jwtInput);
+                if (!test.ok) {
+                    showToast('JWT inválido: ' + test.error, 'error');
+                    return;
+                }
+                localStorage.setItem('kimi_jwt_token', jwtInput);
+            }
+
+            const merged = { ...defaultData, ...loadData(), ...parsed };
+            saveData(merged);
+            updateUI(merged);
+            updateConnectionBadge();
+            updateLastSyncMeta();
+            closeDrawer();
+            showToast('Dados aplicados com sucesso!');
+
+            if (tokenInput || jwtInput) {
+                fetchUsage();
+            }
+        } catch (err) {
+            showToast('Erro: ' + err.message, 'error');
+        }
+    }
+
+    function resetData() {
+        localStorage.removeItem('kimi_usage_data');
+        localStorage.removeItem('kimi_access_token');
+        localStorage.removeItem('kimi_jwt_token');
+        localStorage.removeItem('kimi_auth_method');
+        localStorage.removeItem('kimi_last_sync');
+        stopAutoSync();
+        document.getElementById('usageInput').value = '';
+        document.getElementById('cycleStartInput').value = '';
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('jwtInput').value = '';
+        setAuthMethod('apikey');
+        updateUI(JSON.parse(JSON.stringify(defaultData)));
+        updateConnectionBadge();
+        updateLastSyncMeta();
+        showToast('Dashboard restaurado para os valores padrão');
+    }
+
+    async function fetchUsage(silent = false) {
+        const apiKey = localStorage.getItem('kimi_access_token');
+        const jwt = localStorage.getItem('kimi_jwt_token');
+
+        if (!apiKey && !jwt) {
+            if (!silent) {
+                showToast('Nenhum token configurado. Abra Configurar para adicionar.', 'info');
+                openDrawer();
+            }
+            return;
+        }
+
+        if (!silent) showToast('Consultando API...', 'info');
+        setSyncingState(true);
+
+        // Tentar API Key primeiro
+        if (apiKey) {
+            try {
+                const res = await fetch('https://api.kimi.com/coding/v1/usages', {
+                    headers: { 'Authorization': `Bearer ${apiKey}`, 'Accept': 'application/json' }
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('kimi_access_token');
+                    setSyncingState(false);
+                    showToast('API Key inválida (401). Tente o JWT Cookie.', 'error');
+                    // Não retorna — tenta JWT abaixo
+                } else if (res.ok) {
+                    const data = await res.json();
+                    let parsed = {};
+                    
+                    if (data.usage) {
+                        parsed = {
+                            quota_remaining: parseInt(data.usage.remaining) || 0,
+                            quota_total: parseInt(data.usage.limit) || 100,
+                            window_used: parseInt(data.usage.used) || 0,
+                            window_limit: parseInt(data.usage.limit) || 100,
+                            renewal_days: data.usage.resetTime ? 
+                                Math.ceil((new Date(data.usage.resetTime) - new Date()) / (24*60*60*1000)) : 7
+                        };
+                        if (data.limits && data.limits[0] && data.limits[0].detail) {
+                            parsed.window_used = parseInt(data.limits[0].detail.used) || parsed.window_used;
+                            parsed.window_limit = parseInt(data.limits[0].detail.limit) || parsed.window_limit;
+                        }
+                    }
+                    
+                    const merged = { ...loadData(), ...parsed };
+                    saveData(merged);
+                    updateUI(merged);
+                    localStorage.setItem('kimi_last_sync', new Date().toISOString());
+                    updateConnectionBadge();
+                    updateLastSyncMeta();
+                    startAutoSync();
+                    if (!silent) showToast('Dados sincronizados via API Key!');
+                    setSyncingState(false);
+                    return;
+                }
+            } catch (e) {
+                // CORS ou erro de rede — tenta JWT
+            }
+        }
+
+        // Tentar JWT Cookie
+        if (jwt) {
+            try {
+                const res = await fetch('https://www.kimi.com/apiv2/kimi.gateway.billing.v1.BillingService/GetUsages', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${jwt}`,
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('kimi_jwt_token');
+                    stopAutoSync();
+                    setSyncingState(false);
+                    showToast('JWT inválido (401). Removido. Configure novamente.', 'error');
+                    openDrawer();
+                    return;
+                }
+
+                if (res.ok) {
+                    const data = await res.json();
+                    // O formato da resposta do apiv2 é desconhecido; tenta extrair campos comuns
+                    let parsed = {};
+                    if (data.usage) {
+                        parsed = {
+                            quota_remaining: parseInt(data.usage.remaining) || 0,
+                            quota_total: parseInt(data.usage.limit) || 100,
+                            window_used: parseInt(data.usage.used) || 0,
+                            window_limit: parseInt(data.usage.limit) || 100
+                        };
+                    }
+                    
+                    const merged = { ...loadData(), ...parsed };
+                    saveData(merged);
+                    updateUI(merged);
+                    localStorage.setItem('kimi_last_sync', new Date().toISOString());
+                    updateConnectionBadge();
+                    updateLastSyncMeta();
+                    startAutoSync();
+                    if (!silent) showToast('Dados sincronizados via JWT Cookie!');
+                    setSyncingState(false);
+                    return;
+                }
+            } catch (e) {
+                // CORS ou erro de rede
+            }
+        }
+
+        // Fallback: tentar endpoint de balance da Moonshot
+        if (apiKey) {
+            try {
+                const res = await fetch('https://api.moonshot.cn/v1/users/me/balance', {
+                    headers: { 'Authorization': `Bearer ${apiKey}`, 'Accept': 'application/json' }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.balance_infos) {
+                        const balance = data.balance_infos[0];
+                        const parsed = {
+                            plan: 'Pro API',
+                            quota_remaining: Math.floor(parseFloat(balance.total_balance) * 100) || 0,
+                            quota_total: 10000,
+                            tokens_used: 0,
+                            tokens_limit: 10000000
+                        };
+                        const merged = { ...loadData(), ...parsed };
+                        saveData(merged);
+                        updateUI(merged);
+                        localStorage.setItem('kimi_last_sync', new Date().toISOString());
+                        updateConnectionBadge();
+                        updateLastSyncMeta();
+                        startAutoSync();
+                        if (!silent) showToast('Dados sincronizados (balance Moonshot)!');
+                        setSyncingState(false);
+                        return;
+                    }
+                }
+            } catch (e) { /* ignore */ }
+        }
+
+        setSyncingState(false);
+        showToast('API indisponível (CORS/Offline). Use a entrada manual.', 'error');
+    }
+
+    /* ============================================
+       CONNECTION & AUTO-SYNC
+    ============================================ */
+    let autoSyncInterval = null;
+    const AUTO_SYNC_MS = 5 * 60 * 1000; // 5 minutos
+
+    function setAuthMethod(method) {
+        document.getElementById('btnApiKey').classList.toggle('active', method === 'apikey');
+        document.getElementById('btnJwt').classList.toggle('active', method === 'jwt');
+        document.getElementById('sectionApiKey').style.display = method === 'apikey' ? 'block' : 'none';
+        document.getElementById('sectionJwt').style.display = method === 'jwt' ? 'block' : 'none';
+        localStorage.setItem('kimi_auth_method', method);
+    }
+
+    async function testConnectionApiKey(token) {
+        if (!token) return { ok: false, error: 'Nenhum token fornecido' };
+        try {
+            const res = await fetch('https://api.kimi.com/coding/v1/usages', {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+            });
+            if (res.status === 401) return { ok: false, error: 'API Key inválida (401)' };
+            if (res.status === 403) return { ok: false, error: 'Acesso negado (403) — a API Key pode não ter permissão para usage' };
+            if (!res.ok) return { ok: false, error: `Erro ${res.status}` };
+            return { ok: true, error: null };
+        } catch (e) {
+            if (e.name === 'TypeError' || e.message.includes('fetch')) {
+                return { ok: false, error: 'CORS/Offline — API bloqueou a requisição do browser. Tente o JWT Cookie.' };
+            }
+            return { ok: false, error: e.message };
+        }
+    }
+
+    async function testConnectionJwt(jwt) {
+        if (!jwt) return { ok: false, error: 'Nenhum JWT fornecido' };
+        try {
+            const res = await fetch('https://www.kimi.com/apiv2/kimi.gateway.billing.v1.BillingService/GetUsages', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${jwt}`,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            });
+            if (res.status === 401) return { ok: false, error: 'JWT inválido ou expirado (401)' };
+            if (res.status === 403) return { ok: false, error: 'Acesso negado (403)' };
+            if (!res.ok) return { ok: false, error: `Erro ${res.status}` };
+            return { ok: true, error: null };
+        } catch (e) {
+            if (e.name === 'TypeError' || e.message.includes('fetch')) {
+                return { ok: false, error: 'CORS/Offline — endpoint bloqueou a requisição do browser' };
+            }
+            return { ok: false, error: e.message };
+        }
+    }
+
+    async function testConnectionFromDrawer(method) {
+        if (method === 'apikey') {
+            const token = document.getElementById('tokenInput').value.trim();
+            if (!token) { showToast('Cole uma API Key primeiro', 'error'); return; }
+            showToast('Testando API Key...', 'info');
+            const result = await testConnectionApiKey(token);
+            if (result.ok) {
+                showToast('✅ API Key válida para usage!', 'success');
+            } else {
+                showToast('❌ ' + result.error, 'error');
+                if (result.error.includes('403') || result.error.includes('CORS')) {
+                    showToast('💡 Tente usar o JWT Cookie como alternativa', 'info');
+                }
+            }
+        } else {
+            const jwt = document.getElementById('jwtInput').value.trim();
+            if (!jwt) { showToast('Cole um JWT primeiro', 'error'); return; }
+            showToast('Testando JWT Cookie...', 'info');
+            const result = await testConnectionJwt(jwt);
+            if (result.ok) {
+                showToast('✅ JWT válido!', 'success');
+            } else {
+                showToast('❌ ' + result.error, 'error');
+            }
+        }
+    }
+
+    function getConnectionStatus() {
+        const token = localStorage.getItem('kimi_access_token');
+        const jwt = localStorage.getItem('kimi_jwt_token');
+        if (!token && !jwt) return 'disconnected';
+        const lastSync = localStorage.getItem('kimi_last_sync');
+        if (!lastSync) return 'connected';
+        return 'connected';
+    }
+
+    function updateConnectionBadge() {
+        const badge = document.getElementById('connStatus');
+        const text = document.getElementById('connStatusText');
+        const status = getConnectionStatus();
+        const token = localStorage.getItem('kimi_access_token');
+        const lastSync = localStorage.getItem('kimi_last_sync');
+
+        badge.className = 'connection-status ' + status;
+        if (status === 'connected') {
+            if (lastSync) {
+                const ageMin = Math.floor((Date.now() - new Date(lastSync).getTime()) / 60000);
+                text.textContent = ageMin < 1 ? 'Conectado · agora' : `Conectado · ${ageMin}min`;
+            } else {
+                text.textContent = 'Conectado';
+            }
+        } else {
+            text.textContent = 'Desconectado';
+        }
+    }
+
+    function setSyncingState(syncing) {
+        const badge = document.getElementById('connStatus');
+        const text = document.getElementById('connStatusText');
+        if (syncing) {
+            badge.className = 'connection-status syncing';
+            text.textContent = 'Sincronizando...';
+        } else {
+            updateConnectionBadge();
+        }
+    }
+
+    function updateLastSyncMeta() {
+        const meta = document.getElementById('lastSyncMeta');
+        const lastSync = localStorage.getItem('kimi_last_sync');
+        if (!lastSync) {
+            meta.textContent = 'Nunca sincronizado · clique em Configurar para conectar';
+            return;
+        }
+        const ageMin = Math.floor((Date.now() - new Date(lastSync).getTime()) / 60000);
+        if (ageMin < 1) meta.textContent = 'Sincronizado agora · auto-sync a cada 5min';
+        else if (ageMin < 60) meta.textContent = `Sincronizado há ${ageMin}min · auto-sync a cada 5min`;
+        else {
+            const hrs = Math.floor(ageMin / 60);
+            meta.textContent = `Sincronizado há ${hrs}h · clique em Atualizar`;
+        }
+    }
+
+    function startAutoSync() {
+        stopAutoSync();
+        const token = localStorage.getItem('kimi_access_token');
+        if (!token) return;
+        autoSyncInterval = setInterval(() => {
+            fetchUsage(true); // silent = true (não mostra toast de "Consultando")
+        }, AUTO_SYNC_MS);
+    }
+
+    function stopAutoSync() {
+        if (autoSyncInterval) {
+            clearInterval(autoSyncInterval);
+            autoSyncInterval = null;
+        }
+    }
+
+    /* ============================================
+       THEME
+    ============================================ */
+    function toggleTheme() {
+        showToast('Tema dark é o único disponível nesta versão 😉', 'info');
+    }
+
+    /* ============================================
+       INIT
+    ============================================ */
+    const data = loadData();
+    updateUI(data);
+    updateConnectionBadge();
+    updateLastSyncMeta();
+    startAutoSync();
+    </script>
+</body>
+</html>
